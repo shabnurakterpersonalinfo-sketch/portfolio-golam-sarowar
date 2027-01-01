@@ -10,7 +10,8 @@ export const HOME_SECTIONS = [
   { key: "scholarly_activities", label: "Scholarly Activities", description: "Conferences, workshops and programs" },
   { key: "publications", label: "Publications", description: "Papers and work in progress" },
   { key: "awards", label: "Honors & Awards", description: "Recognition and achievements" },
-  { key: "skills", label: "Skills & Expertise", description: "Skills, languages and certifications" },
+  { key: "skills", label: "Skills & Expertise", description: "Technical, interpersonal and language skills" },
+  { key: "certifications", label: "Certifications & Training", description: "Certificates and courses" },
   { key: "volunteering", label: "Community Service", description: "Volunteering activities" },
   { key: "gallery", label: "Gallery", description: "Photos from the journey" },
   { key: "contact", label: "Get in Touch", description: "Contact details and message form" },
@@ -26,8 +27,11 @@ export interface HomeSectionSetting {
 }
 
 // All sections in the saved order, with their visibility. `ready` is false when
-// the homepage_sections table doesn't exist yet (migration not run).
-export async function getHomeSections(supabase: any): Promise<{ sections: HomeSectionSetting[]; ready: boolean }> {
+// the homepage_sections table doesn't exist yet (migration not run); `missing`
+// lists sections added in code that have no row yet (a newer migration not run).
+export async function getHomeSections(
+  supabase: any,
+): Promise<{ sections: HomeSectionSetting[]; ready: boolean; missing: HomeSectionSetting[] }> {
   const { data, error } = await supabase
     .from("homepage_sections")
     .select("section_key, is_visible, display_order")
@@ -47,7 +51,8 @@ export async function getHomeSections(supabase: any): Promise<{ sections: HomeSe
     .sort((a, b) => a.order - b.order)
     .map(({ order: _order, ...section }) => section as HomeSectionSetting)
 
-  return { sections, ready: !error }
+  const missing = error ? [] : sections.filter((section) => !byKey.has(section.key))
+  return { sections, ready: !error, missing }
 }
 
 // Saves the given order (and visibility) as display_order 0..n-1.

@@ -15,17 +15,28 @@ export default async function AdminHomepageLayout() {
     redirect("/auth/login")
   }
 
-  const { sections, ready } = await getHomeSections(supabase)
+  const { sections, ready, missing } = await getHomeSections(supabase)
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-primary">Homepage Layout</h1>
         <p className="text-muted-foreground mt-1">
-          Drag sections to set the order they appear on the homepage, or use the arrows. The eye button shows or
-          hides a section. Changes save immediately. A section with no entries yet stays hidden on the site.
+          Choose which sections appear on the homepage and in what order. Add a section from the dropdown, drag
+          sections (or use the arrows) to reorder them, and click × to take one off. Changes save immediately. A
+          section with no entries yet stays hidden on the site.
         </p>
       </div>
+
+      {ready && missing.length > 0 && (
+        <Card className="border-amber-300 bg-amber-50">
+          <CardContent className="p-4 text-sm text-amber-900">
+            {missing.map((section) => section.label).join(", ")} can&apos;t be saved yet. Run the
+            <code className="mx-1">20270101000001_homepage_certifications_section.sql</code>
+            migration in Supabase to enable it. Until then it shows at the end of the homepage.
+          </CardContent>
+        </Card>
+      )}
 
       {ready ? (
         <HomeSectionList initialSections={sections} />

@@ -134,6 +134,10 @@ export default async function Home() {
     .from("scholarly_activities")
     .select("*")
     .order("display_order", { ascending: true })
+  const { data: certifications } = await supabase
+    .from("certifications")
+    .select("*")
+    .order("display_order", { ascending: true })
   const { data: galleryItems } = await supabase
     .from("gallery_items")
     .select("*")
@@ -842,6 +846,81 @@ export default async function Home() {
           )}
       </>
     ),
+    certifications: (
+      <>
+          {certifications && certifications.length > 0 && (
+          <section id="certifications" className="py-20 md:py-24 scroll-mt-20">
+            <div className="container mx-auto px-6 max-w-7xl">
+              <div className="text-center mb-16">
+                <h2 className="text-4xl md:text-5xl font-bold text-primary mb-4">Certifications & Training</h2>
+                <div className="w-20 h-1.5 bg-primary mx-auto rounded-full mb-6"></div>
+                <p className="text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+                  Professional certifications and courses completed along the way.
+                </p>
+              </div>
+
+              <div className="max-w-6xl mx-auto">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {certifications.slice(0, 6).map((cert: any) => (
+                    <Card
+                      key={cert.id}
+                      className="border-t-4 border-primary hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 overflow-hidden"
+                    >
+                      <CardContent className="p-0">
+                        <div className="relative w-full h-56 bg-gradient-to-br from-gray-50 to-gray-100">
+                          {cert.image ? (
+                            <Image
+                              src={cert.image}
+                              alt={cert.name}
+                              fill
+                              className="object-contain p-4"
+                              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                            />
+                          ) : (
+                            <div className="flex items-center justify-center h-full">
+                              <BadgeCheck className="h-20 w-20 text-gray-300" />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="p-6">
+                          <div className="flex flex-col items-center text-center">
+                            <h3 className="text-lg font-bold text-foreground mb-2 leading-snug">{cert.name}</h3>
+                            <p className="text-base font-semibold text-primary mb-3">{cert.issuer}</p>
+                            {cert.issue_date && <p className="text-sm text-muted-foreground mb-3">{cert.issue_date}</p>}
+                            {cert.credential_url && (
+                              <Button
+                                asChild
+                                variant="outline"
+                                className="border-primary text-primary hover:bg-primary hover:text-white"
+                              >
+                                <a href={cert.credential_url} target="_blank" rel="noopener noreferrer">
+                                  <ExternalLink className="h-4 w-4 mr-2" />
+                                  Check the Certificate
+                                </a>
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+                {certifications.length > 6 && (
+                  <div className="flex justify-center pt-12">
+                    <Button asChild size="lg" className="bg-primary hover:bg-primary-dark font-semibold">
+                      <Link href="/skills">
+                        View All Certifications ({certifications.length}) <ExternalLink className="ml-2 h-5 w-5" />
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+          )}
+      </>
+    ),
     skills: (
       <>
           {skillTabs.length > 0 && (
@@ -1259,6 +1338,7 @@ export default async function Home() {
     publications: publicationTabs.length > 0,
     awards: !!awards && awards.length > 0,
     skills: skillTabs.length > 0,
+    certifications: !!certifications && certifications.length > 0,
     volunteering: !!volunteering && volunteering.length > 0,
     gallery: !!galleryItems && galleryItems.length > 0,
     contact: true,
