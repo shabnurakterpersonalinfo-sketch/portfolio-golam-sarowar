@@ -18,6 +18,7 @@ import {
   Mail,
   KeyRound,
   Presentation,
+  LayoutList,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/client"
@@ -27,6 +28,7 @@ import { useState } from "react"
 const navItems = [
   { name: "Dashboard", href: "/admin", icon: User },
   { name: "Profile", href: "/admin/profile", icon: User },
+  { name: "Homepage Layout", href: "/admin/homepage", icon: LayoutList },
   { name: "Hero Slides", href: "/admin/hero-slides", icon: Presentation },
   { name: "Education", href: "/admin/education", icon: GraduationCap },
   { name: "Experiences", href: "/admin/experiences", icon: Briefcase },
